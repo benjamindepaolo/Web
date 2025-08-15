@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copiloto para Mamografía | BioBoxMed | Innovaducate</title>
+    <meta name="description" content="Una IA de second-reading que clasifica mamografías, prioriza la worklist, resalta regiones de interés y genera un borrador de informe BI-RADS editable, con asistente clínico en tiempo real.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bioboxmed.com/copiloto-birads">
+    <meta property="og:title" content="Copiloto BI-RADS para Mamografía | BioBoxMed | Innovaducate">
+    <meta property="og:description" content="Clasifica, prioriza, resalta ROI y genera un borrador de informe BI-RADS editable.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/google/gemini-pro-docs/main/scripts/landing-page-generator/og-image-placeholder.png">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://bioboxmed.com/copiloto-birads">
+    <meta property="twitter:title" content="Copiloto BI-RADS para Mamografía | BioBoxMed | Innovaducate">
+    <meta property="twitter:description" content="Clasifica, prioriza, resalta ROI y genera un borrador de informe BI-RADS editable.">
+    <meta property="twitter:image" content="https://raw.githubusercontent.com/google/gemini-pro-docs/main/scripts/landing-page-generator/og-image-placeholder.png">
+
+    <style>
+        /* --- 1. Reset y Variables Globales --- */
+        :root {
+            --bg-dark: #0b0d12;
+            --text-primary: #e6ebf4;
+            --text-secondary: #9aa3b2;
+            --accent-pink: #ff2e7a;
+            --accent-violet: #7b2cff;
+            --glass-bg: rgba(22, 25, 36, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            --border-radius: 20px;
+            --transition-speed: 240ms;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px; /* Offset for sticky header */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(123, 44, 255, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 85% 75%, rgba(255, 46, 122, 0.1) 0%, transparent 35%);
+            background-attachment: fixed;
+        }
+
+        /* --- 2. Tipografía y Layout --- */
+        h1, h2, h3 {
+            color: var(--text-primary);
+            line-height: 1.2;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 3.25rem); /* 40px a 52px */
+            letter-spacing: -0.04em;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        p {
+            color: var(--text-secondary);
+            max-width: 65ch;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 6rem 0;
+        }
+
+        section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- 3. Header y Navegación --- */
+        .header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            padding: 1rem 0;
+            z-index: 100;
+            background: rgba(11, 13, 18, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .nav-list {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+        
+        .nav-toggle { display: none; }
+
+        /* --- 4. Componentes de UI (Botones, Chips, Cards) --- */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.75rem;
+            border-radius: 999px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-image: linear-gradient(90deg, var(--accent-pink) 0%, #ff6aa5 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 46, 122, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(255, 46, 122, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--glass-bg);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            max-width: 800px;
+        }
+
+        .chip {
+            background-color: rgba(154, 163, 178, 0.1);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* --- 5. Secciones Específicas --- */
+        /* Hero */
+        #hero .container {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text { text-align: left; }
+        .hero-subcopy { font-size: 1.1rem; margin: 1.5rem 0 2.5rem; color: var(--text-secondary); }
+        .hero-ctas { display: flex; gap: 1rem; }
+
+        /* Mock Visual */
+        .hero-visual {
+            aspect-ratio: 4 / 3;
+            background: rgba(30, 34, 48, 0.6);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .worklist {
+            flex: 0 0 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .worklist-item {
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--bg-dark);
+            opacity: 0.9;
+        }
+        .worklist-item.green { background-color: #4ade80; }
+        .worklist-item.yellow { background-color: #facc15; }
+        .worklist-item.pink { background-color: #f472b6; }
+
+        .mammogram-mock {
+            flex-grow: 1;
+            border-radius: 12px;
+            background-image:
+                radial-gradient(ellipse at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 30% 60%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .roi {
+            position: absolute;
+            border: 2px solid var(--accent-pink);
+            border-radius: 4px;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .roi-1 { top: 25%; left: 40%; width: 25%; height: 30%; animation-delay: 0s; }
+        .roi-2 { top: 60%; left: 15%; width: 20%; height: 15%; animation-delay: -2s; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* "Por Qué" Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card h3 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* "Cómo Funciona" Section */
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 2rem;
+            position: relative;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+        }
+        .step-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-violet);
+            color: var(--accent-violet);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .step h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .step p { font-size: 1rem; color: var(--text-secondary); margin: 0 auto; }
+        
+        /* "Validación" Section */
+        .validation-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 2rem;
+        }
+        .disclaimer-card {
+            background-color: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            max-width: 800px;
+        }
+        .disclaimer-card p { color: #ffca28; font-weight: 500; }
+
+        /* "Demo" Form Section */
+        .demo-form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .demo-form {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        #email-input {
+            flex-grow: 1;
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            color: var(--text-primary);
+            transition: border-color var(--transition-speed) ease;
+        }
+        #email-input:focus {
+            outline: none;
+            border-color: var(--accent-violet);
+        }
+        #form-message {
+            margin-top: 1rem;
+            min-height: 1.5rem;
+            font-weight: 500;
+        }
+        .success-message { color: #4ade80; }
+        .error-message { color: #f87171; }
+
+        /* FAQ Section */
+        .faq-container { max-width: 800px; margin: 0 auto; }
+        .faq-item {
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.5rem 0;
+        }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-question { font-weight: 600; color: var(--text-primary); }
+        .faq-answer { margin-top: 0.5rem; color: var(--text-secondary); }
+
+        /* --- 6. Footer --- */
+        .footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 3rem 0;
+            text-align: center;
+        }
+        .footer-badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .footer-badge {
+            background-color: rgba(154, 163, 178, 0.1);
+            color: var(--text-secondary);
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .footer-copy {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- 7. Accesibilidad y Responsividad --- */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        
+        @media (max-width: 992px) {
+             #hero .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-text { order: 2; text-align: center; }
+            .hero-visual { order: 1; margin-bottom: 3rem; }
+            .hero-ctas { justify-content: center; }
+            .chips-container { justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            .container { padding: 4rem 0; }
+            
+            .nav-list {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: rgba(11, 13, 18, 0.9);
+                backdrop-filter: blur(10px);
+                border-top: 1px solid var(--glass-border);
+                justify-content: space-around;
+                padding: 1rem 0;
+                margin: 0;
+                gap: 0.5rem;
+            }
+            .nav-link { font-size: 0.9rem; }
+            body { padding-bottom: 60px; /* Space for mobile nav */ }
+            
+            .steps-container { flex-direction: column; }
+            .demo-form { flex-direction: column; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <a href="#hero" class="logo">BioBoxMed | Innovaducate</a>
+            <nav class="navigation">
+                <ul class="nav-list">
+                    <li><a href="#porque" class="nav-link">Por qué</a></li>
+                    <li><a href="#como-funciona" class="nav-link">Cómo funciona</a></li>
+                    <li><a href="#validacion" class="nav-link">Validación</a></li>
+                    <li><a href="#demo" class="nav-link">Demo</a></li>
+                    <li><a href="#faq" class="nav-link">FAQ</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero">
+            <div class="container">
+                <div class="hero-text">
+                    <h1>Inteligencia Artificial para el diagnóstico mamográfico.</h1>
+                    <p class="hero-subcopy">
+                        Un potente software de inteligencia artificial para el análisis de imágenes médicas que, a través de la clasificación y priorización de la complejidad diagnóstica por colores, el resaltado de regiones de interés y la generación de informes completamente editables con el apoyo de un asistente clínico en tiempo real.
+                    </p>
+                    <div class="hero-ctas">
+                        <a href="#demo" class="btn btn-primary">Solicitar demo</a>
+                        <a href="#demo" class="btn btn-secondary">Unirme a la lista de espera</a>
+                    </div>
+                    <div class="chips-container">
+                        <span class="chip">Integración PACS/RIS</span>
+                        <span class="chip">DICOM CC/MLO</span>
+                        <span class="chip">Informe Editable</span>
+                        <span class="chip">Asistente Clínico</span>
+                        <span class="chip">Nube Segura</span>
+                        <span class="chip">Casuística Regional</span>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="worklist">
+                        <div class="worklist-item pink">BI-RADS 5</div>
+                        <div class="worklist-item yellow">BI-RADS 4</div>
+                        <div class="worklist-item yellow">BI-RADS 3</div>
+                        <div class="worklist-item green">BI-RADS 2</div>
+                        <div class="worklist-item green">BI-RADS 1</div>
+                    </div>
+                    <div class="mammogram-mock">
+                        <div class="roi roi-1"></div>
+                        <div class="roi roi-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="porque" class="container">
+            <h2>Una herramienta diseñada para potenciar tu flujo de trabajo</h2>
+            <div class="features-grid">
+                <article class="glass-card feature-card">
+                    <h3>Clasificación y Priorización</h3>
+                    <p>Sugiere una categoría BI-RADS y organiza tu lista de trabajo con un código de colores según la complejidad del caso.</p>
+                </article>
+                <article class="glass-card feature-card">
+                    <h3>Marcado Visual de ROI</h3>
+                    <p>Resalta regiones de interés (ROI) con bounding boxes que podés activar, desactivar o modificar según tu criterio clínico.</p>
+                </article>
+                <article class="glass-card feature-card">
+                    <h3>Informe BI-RADS Editable</h3>
+                    <p>Genera un informe estructurado, editable y completo, listo para que lo revises, ajustes y firmes, ahorrando tiempo de tipeo.</p>
+                </article>
+                <article class="glass-card feature-card">
+                    <h3>Asistente Clínico Integrado</h3>
+                    <p>Consultá dudas sobre el caso en tiempo real. El asistente responde con justificaciones y sugerencias basadas en guías clínicas reconocidas.</p>
+                </article>
+                <article class="glass-card feature-card">
+                    <h3>Integrado a la Nube</h3>
+                    <p>Todo el proceso se ejecuta de forma segura en la nube de BioBox, con integración directa a tu PACS/RIS y sin requerir hardware local.</p>
+                </article>
+                <article class="glass-card feature-card">
+                    <h3>Entrenado con Casuística Regional</h3>
+                    <p>El modelo fue entrenado con datos de centros de Cuyo, Argentina, para asegurar la máxima relevancia y pertinencia clínica local.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="como-funciona" class="container">
+            <h2>Simple, automático e integrado</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Subís el estudio</h3>
+                    <p>Las mamografías DICOM (CC/MLO) se cargan en la plataforma y son procesadas de forma automática y segura.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>La IA procesa</h3>
+                    <p>En segundos, sugiere BI-RADS, ordena la complejidad, marca ROIs y genera el informe editable.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Vos decidís</h3>
+                    <p>Revisás, editás y firmás el informe final. El control clínico siempre es tuyo, con el copiloto como soporte.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="validacion" class="container">
+            <div class="validation-content">
+                <h2>Validación, seguridad y marco regulatorio</h2>
+                <p>Nuestro compromiso es con la excelencia clínica y la seguridad del paciente.</p>
+                <div class="glass-card">
+                    <h3>Métricas de Desempeño</h3>
+                    <p>La sensibilidad, especificidad y AUC del modelo blablablablablaa. Tiempo de inferencia actual: [Tiempo] segundos por estudio.</p>
+                </div>
+                 <div class="glass-card">
+                    <h3>Camino Regulatorio</h3>
+                    <p>Desarrollado bajo los lineamientos para Software como Dispositivo Médico (SaMD), apuntando a cumplir con estándares ISO 13485, IEC 62304/62366, ISO 14971 y la futura aprobación de ANMAT.</p>
+                </div>
+                <div class="disclaimer-card">
+                    <p><strong>Atención:</strong> Este es un prototipo funcional (MVP) en fase de investigación.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="demo" class="container">
+            <div class="demo-form-container">
+                <h2>Solicitá una demo o unite al piloto</h2>
+                <p>Te mostraremos la integración en vivo con BioBoxMed, el marcado de ROI en tiempo real y el editor de informes BI-RADS. Sé de los primeros en probar la herramienta en un entorno controlado.</p>
+                <form class="demo-form" id="demo-form" novalidate>
+                    <input type="email" id="email-input" name="email" placeholder="Tu correo electrónico profesional" required aria-label="Correo electrónico">
+                    <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+                </form>
+                <div id="form-message"></div>
+            </div>
+        </section>
+
+        <section id="faq" class="container">
+            <h2>Preguntas Frecuentes</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <p class="faq-question">¿Esta IA reemplaza al radiólogo?</p>
+                    <p class="faq-answer">No. Está diseñada como un copiloto diagnóstico y *second reader*. Su función es aumentar tu capacidad y eficiencia, no reemplazarte. La decisión final siempre es del médico.</p>
+                </div>
+                <div class="faq-item">
+                    <p class="faq-question">¿Dónde se ejecuta el software? ¿Necesito servidores?</p>
+                    <p class="faq-answer">Corre 100% en la nube de BioBox. No necesitás ninguna infraestructura adicional en tu centro o consultorio.</p>
+                </div>
+                <div class="faq-item">
+                    <p class="faq-question">¿Cómo se integra con mi sistema actual?</p>
+                    <p class="faq-answer">El sistema se integra de forma directa con plataformas PACS/RIS, permitiendo un flujo de trabajo continuo desde la adquisición del estudio hasta la firma del informe.</p>
+                </div>
+                 <div class="faq-item">
+                    <p class="faq-question">¿Cómo maneja los casos complejos o poco frecuentes?</p>
+                    <p class="faq-answer">El sistema los prioriza para que sean evaluados por radiólogos de mayor experiencia. Vos siempre podés reclasificar y editar el informe, y el asistente clínico puede aportar guías sobre opciones de manejo.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-badges">
+                <span class="footer-badge">BI-RADS</span>
+                <span class="footer-badge">PACS/RIS</span>
+                <span class="footer-badge">SaMD</span>
+                <span class="footer-badge">ANMAT (en proceso)</span>
+                <span class="footer-badge">Ley 25.326</span>
+            </div>
+            <p class="footer-copy">&copy; 2025 BioBoxMed | Innovaducate. MVP de investigación. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Form Validation ---
+            const demoForm = document.getElementById('demo-form');
+            const emailInput = document.getElementById('email-input');
+            const formMessage = document.getElementById('form-message');
+
+            demoForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                const emailRegex = /^\S+@\S+\.\S+$/;
+
+                // Clear previous messages
+                formMessage.textContent = '';
+                formMessage.className = '';
+
+                if (email === '') {
+                    formMessage.textContent = 'Por favor, ingresá tu correo electrónico.';
+                    formMessage.classList.add('error-message');
+                    emailInput.focus();
+                } else if (!emailRegex.test(email)) {
+                    formMessage.textContent = 'El formato del correo no es válido.';
+                    formMessage.classList.add('error-message');
+                    emailInput.focus();
+                } else {
+                    formMessage.textContent = '¡Gracias! Tu solicitud fue enviada. Nos pondremos en contacto pronto.';
+                    formMessage.classList.add('success-message');
+                    emailInput.value = '';
+                }
+            });
+
+            // --- Scroll Animations ---
+            const sections = document.querySelectorAll('section');
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // --- Smooth Scroll for Nav Links (already handled by CSS) ---
+            // but this ensures compatibility for browsers that don't support scroll-behavior
+            const navLinks = document.querySelectorAll('.nav-link, .logo');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
